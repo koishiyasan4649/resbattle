@@ -972,6 +972,28 @@ function BattlePage({ room, onBack, onNavigate, onRoomExpire, onWinnerDecided, o
 
   useEffect(() => { logsEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [logs]);
 
+  // ── Firebase: roomのリアルタイム購読（観覧者含む全員が同期）
+  useEffect(() => {
+    const roomRef = ref(db, `rooms/${room.id}`);
+    const unsub = onValue(roomRef, (snap) => {
+      const data = snap.val();
+      if (!data) return;
+      // logs/jeers/status/playerB/votes/voteWinner/timeoutWinner/aiResultを同期
+      if (data.logs) setLogs(data.logs);
+      if (data.jeerLogs) setJeers(data.jeerLogs);
+      if (data.status && data.status !== battleStatus) setBattleStatus(data.status);
+      if (data.playerB) setPlayerB(data.playerB);
+      if (data.votes) setVotes(data.votes);
+      if (data.voteWinner) setVoteWinner(data.voteWinner);
+      if (data.timeoutWinner) setTimeoutWinner(data.timeoutWinner);
+      if (data.aiResult) { setAiResult(data.aiResult); setAiPhase("done"); }
+      if (data.firstSlot) setFirstSlot(data.firstSlot);
+      if (data.currentTurn !== undefined) setTurnCount(data.currentTurn);
+    });
+    return () => unsub();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room.id]);
+
   // ── 終了時の処理（AI判定ローディング + 部屋消滅タイマー）
   // surrenderWinnerSlot: 降参時に渡す勝者スロット（通常はundefined）
   const handleBattleEnd = async (surrenderWinnerSlot) => {
