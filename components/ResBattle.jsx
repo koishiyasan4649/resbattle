@@ -978,8 +978,10 @@ function BattlePage({ room, onBack, onNavigate, onRoomExpire, onWinnerDecided, o
     const unsub = onValue(roomRef, (snap) => {
       const data = snap.val();
       if (!data) return;
-      if (data.logs) setLogs(Array.isArray(data.logs) ? data.logs : Object.values(data.logs));
-      if (data.jeerLogs) setJeers(Array.isArray(data.jeerLogs) ? data.jeerLogs : Object.values(data.jeerLogs));
+      const newLogs = data.logs ? (Array.isArray(data.logs) ? data.logs : Object.values(data.logs)) : [];
+      const newJeers = data.jeerLogs ? (Array.isArray(data.jeerLogs) ? data.jeerLogs : Object.values(data.jeerLogs)) : [];
+      setLogs([...newLogs]);
+      setJeers([...newJeers]);
       if (data.status) setBattleStatus(data.status);
       if (data.playerB) setPlayerB(data.playerB);
       if (data.votes) setVotes(data.votes);
@@ -1037,7 +1039,7 @@ function BattlePage({ room, onBack, onNavigate, onRoomExpire, onWinnerDecided, o
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            logs: logsRef.current,
+            logs: logs,
             playerA: pA?.name,
             playerB: pB?.name,
             topic: room.title,
@@ -1056,7 +1058,7 @@ function BattlePage({ room, onBack, onNavigate, onRoomExpire, onWinnerDecided, o
             A: { 論理性: 6, 反論力: 6, 一貫性: 6, 説得力: 6, 読みやすさ: 6 },
             B: { 論理性: 6, 反論力: 6, 一貫性: 6, 説得力: 6, 読みやすさ: 6 },
           },
-          bestReply: logsRef.current.length > 0 ? logsRef.current[0].text : "（発言なし）",
+          bestReply: logs.length > 0 ? logs[0].text : "（発言なし）",
           bestReplyPlayer: "A",
         };
       }
