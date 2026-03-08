@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+Aimport { useState, useEffect, useRef } from "react";
 import { db } from "../lib/firebase";
 import { ref, onValue, set, push, update, remove, get } from "firebase/database";
 
@@ -978,10 +978,9 @@ function BattlePage({ room, onBack, onNavigate, onRoomExpire, onWinnerDecided, o
     const unsub = onValue(roomRef, (snap) => {
       const data = snap.val();
       if (!data) return;
-      // logs/jeers/status/playerB/votes/voteWinner/timeoutWinner/aiResultを同期
       if (data.logs) setLogs(data.logs);
       if (data.jeerLogs) setJeers(data.jeerLogs);
-      if (data.status && data.status !== battleStatus) setBattleStatus(data.status);
+      if (data.status) setBattleStatus(data.status);
       if (data.playerB) setPlayerB(data.playerB);
       if (data.votes) setVotes(data.votes);
       if (data.voteWinner) setVoteWinner(data.voteWinner);
@@ -991,7 +990,6 @@ function BattlePage({ room, onBack, onNavigate, onRoomExpire, onWinnerDecided, o
       if (data.currentTurn !== undefined) setTurnCount(data.currentTurn);
     });
     return () => unsub();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.id]);
 
   // ── 終了時の処理（AI判定ローディング + 部屋消滅タイマー）
