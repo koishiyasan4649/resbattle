@@ -1010,41 +1010,40 @@ function BattlePage({ room, onBack, onNavigate, onRoomExpire, onWinnerDecided, o
     }
     setBattleStatus("終了");
     setAiPhase("loading");
-    loadTimerRef.current = setTimeout(() => {
-      const winnerSide = Math.random() < 0.5 ? "A" : "B";
-      const winnerPlayer = winnerSide === "A" ? pA : pB;
-      const loserPlayer  = winnerSide === "A" ? pB : pA;
-      const generated = {
-        winner: winnerSide,
-        winnerName: winnerPlayer.name,
-        reason: `${winnerPlayer.name}は論点を明確に絞り込み、相手の主張の前提を丁寧に崩した。特に中盤以降の反論が一貫性を持ち、${loserPlayer.name}の議論の揺れを突く展開が評価された。`,
-        scores: {
-          A: {
-            論理性:    winnerSide === "A" ? Math.floor(Math.random()*2)+7 : Math.floor(Math.random()*2)+5,
-            反論力:    winnerSide === "A" ? Math.floor(Math.random()*2)+7 : Math.floor(Math.random()*2)+5,
-            一貫性:    winnerSide === "A" ? Math.floor(Math.random()*2)+7 : Math.floor(Math.random()*2)+4,
-            説得力:    winnerSide === "A" ? Math.floor(Math.random()*2)+7 : Math.floor(Math.random()*2)+5,
-            読みやすさ: Math.floor(Math.random()*2)+6,
+    loadTimerRef.current = setTimeout(async () => {
+      let result;
+      try {
+        const response = await fetch("/api/judge", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            logs: logsRef.current,
+            playerA: pA?.name,
+            playerB: pB?.name,
+            topic: room.title,
+          }),
+        });
+        result = await response.json();
+        if (result.error) throw new Error(result.error);
+      } catch (e) {
+        const winnerSide = Math.random() < 0.5 ? "A" : "B";
+        const winnerPlayer = winnerSide === "A" ? pA : pB;
+        result = {
+          winner: winnerSide,
+          winnerName: winnerPlayer?.name || "",
+          reason: "AI判定に失敗したため自動採点しました。",
+          scores: {
+            A: { 論理性: 6, 反論力: 6, 一貫性: 6, 説得力: 6, 読みやすさ: 6 },
+            B: { 論理性: 6, 反論力: 6, 一貫性: 6, 説得力: 6, 読みやすさ: 6 },
           },
-          B: {
-            論理性:    winnerSide === "B" ? Math.floor(Math.random()*2)+7 : Math.floor(Math.random()*2)+5,
-            反論力:    winnerSide === "B" ? Math.floor(Math.random()*2)+7 : Math.floor(Math.random()*2)+5,
-            一貫性:    winnerSide === "B" ? Math.floor(Math.random()*2)+7 : Math.floor(Math.random()*2)+4,
-            説得力:    winnerSide === "B" ? Math.floor(Math.random()*2)+7 : Math.floor(Math.random()*2)+5,
-            読みやすさ: Math.floor(Math.random()*2)+6,
-          },
-        },
-        bestReply: logs.length > 0
-          ? logs[Math.floor(Math.random() * logs.length)].text
-          : "（発言なし）",
-        bestReplyPlayer: logs.length > 0
-          ? logs[Math.floor(Math.random() * logs.length)].player
-          : "A",
-      };
-      setAiResult(generated);
+          bestReply: logsRef.current.length > 0 ? logsRef.current[0].text : "（発言なし）",
+          bestReplyPlayer: "A",
+        };
+      }
+      setAiResult(result);
       setAiPhase("done");
-      notifyWinner(winnerSide);
-      onUpdateRoom?.(room.id, { status: "終了", winner: winnerSide, aiResult: generated });
+      notifyWinner(result.winner);
+      onUpdateRoom?.(room.id, { status: "終了", winner: result.winner, aiResult: result });
       startExpireTimer();
     }, AI_LOADING_MS);
   };
