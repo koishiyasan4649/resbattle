@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+Aimport { useState, useEffect, useRef } from "react";
 import { db } from "../lib/firebase";
 import { ref, onValue, set, push, update, remove, get } from "firebase/database";
 
@@ -1779,11 +1779,8 @@ export default function App() {
 
   // 部屋データを更新（BattlePage → App への同期）
   const updateRoom = (roomId, updates) => {
-    setRooms(prev => {
-      const updated = prev.map(r => r.id === roomId ? { ...r, ...updates } : r);
-      saveRooms(updated);
-      return updated;
-    });
+    // Firebaseに部分更新（リアルタイム同期）
+    update(ref(db, \`rooms/\${roomId}\`), updates).catch(console.error);
     setCurrentRoom(prev => prev?.id === roomId ? { ...prev, ...updates } : prev);
   };
 
