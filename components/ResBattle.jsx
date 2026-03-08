@@ -1104,11 +1104,9 @@ function BattlePage({ room, onBack, onNavigate, onRoomExpire, onWinnerDecided, o
 
   const sendJeer = () => {
     if (!jeerInput.trim()) return;
-    setJeers(prev => {
-      const updated = [...prev, { user: currentUser?.name || "名無し", text: jeerInput.trim(), time: "今" }];
-      onUpdateRoom?.(room.id, { jeerLogs: updated });
-      return updated;
-    });
+    const updatedJeers = [...jeers, { user: currentUser?.name || "名無し", text: jeerInput.trim(), time: "今" }];
+    setJeers(updatedJeers);
+    onUpdateRoom?.(room.id, { jeerLogs: updatedJeers });
     setJeerInput("");
   };
 
@@ -1341,14 +1339,11 @@ function BattlePage({ room, onBack, onNavigate, onRoomExpire, onWinnerDecided, o
                     const nextTurn = turnCount + 1;
                     // ログに追加してroomsにも同期
                     const newLog = { player: mySlot, text, turn: Math.ceil((turnCount + 1) / 2) };
-                    setLogs(prev => {
-                      const updated = [...prev, newLog];
-                      onUpdateRoom?.(room.id, { logs: updated });
-                      return updated;
-                    });
+                    const updatedLogs = [...logs, newLog];
+                    setLogs(updatedLogs);
                     setInput("");
                     setTurnCount(nextTurn);
-                    onUpdateRoom?.(room.id, { currentTurn: nextTurn });
+                    onUpdateRoom?.(room.id, { logs: updatedLogs, currentTurn: nextTurn });
                     if (nextTurn >= room.turns * 2) {
                       handleBattleEnd();
                     }
