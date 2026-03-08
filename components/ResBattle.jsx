@@ -1,4 +1,4 @@
-Aimport { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { db } from "../lib/firebase";
 import { ref, onValue, set, push, update, remove, get } from "firebase/database";
 
@@ -978,8 +978,8 @@ function BattlePage({ room, onBack, onNavigate, onRoomExpire, onWinnerDecided, o
     const unsub = onValue(roomRef, (snap) => {
       const data = snap.val();
       if (!data) return;
-      if (data.logs) setLogs(data.logs);
-      if (data.jeerLogs) setJeers(data.jeerLogs);
+      if (data.logs) setLogs(Array.isArray(data.logs) ? data.logs : Object.values(data.logs));
+      if (data.jeerLogs) setJeers(Array.isArray(data.jeerLogs) ? data.jeerLogs : Object.values(data.jeerLogs));
       if (data.status) setBattleStatus(data.status);
       if (data.playerB) setPlayerB(data.playerB);
       if (data.votes) setVotes(data.votes);
